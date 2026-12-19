@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --allow-read --allow-write --allow-run
+#!/usr/bin/env -S deno run --allow-read --allow-write --allow-run --allow-env
 import { join } from '@std/path'
 import { isSymlink } from './lib/fs.ts'
 import { runGit } from './lib/git.ts'

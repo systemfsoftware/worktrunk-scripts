@@ -1,21 +1,22 @@
-#!/usr/bin/env -S deno run --allow-read --allow-run
+#!/usr/bin/env -S deno run --allow-read --allow-run --allow-env
 import { exists } from '@std/fs'
+import { denoCommand } from './lib/command.ts'
 
 async function generateArtifacts(worktreePath: string): Promise<void> {
   console.log('generate-artifacts: generating build artifacts...')
   let cmd: Deno.Command
   if (await exists(`${worktreePath}/pnpm-lock.yaml`)) {
-    cmd = new Deno.Command('corepack', { args: ['pnpm', 'build'], cwd: worktreePath })
+    cmd = denoCommand('corepack', { args: ['pnpm', 'build'], cwd: worktreePath })
   } else if (await exists(`${worktreePath}/package-lock.json`)) {
-    cmd = new Deno.Command('npm', { args: ['run', 'build'], cwd: worktreePath })
+    cmd = denoCommand('npm', { args: ['run', 'build'], cwd: worktreePath })
   } else if (await exists(`${worktreePath}/yarn.lock`)) {
-    cmd = new Deno.Command('yarn', { args: ['build'], cwd: worktreePath })
+    cmd = denoCommand('yarn', { args: ['build'], cwd: worktreePath })
   } else if (await exists(`${worktreePath}/bun.lock`)) {
-    cmd = new Deno.Command('bun', { args: ['run', 'build'], cwd: worktreePath })
+    cmd = denoCommand('bun', { args: ['run', 'build'], cwd: worktreePath })
   } else if (await exists(`${worktreePath}/Cargo.toml`)) {
-    cmd = new Deno.Command('cargo', { args: ['build'], cwd: worktreePath })
+    cmd = denoCommand('cargo', { args: ['build'], cwd: worktreePath })
   } else if (await exists(`${worktreePath}/go.mod`)) {
-    cmd = new Deno.Command('go', { args: ['build', './...'], cwd: worktreePath })
+    cmd = denoCommand('go', { args: ['build', './...'], cwd: worktreePath })
   } else {
     console.log('generate-artifacts: no recognized build system, skipping')
     console.log('generate-artifacts: done')

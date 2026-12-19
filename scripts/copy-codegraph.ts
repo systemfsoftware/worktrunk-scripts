@@ -1,9 +1,10 @@
 #!/usr/bin/env -S deno run --allow-read --allow-write --allow-run --allow-env
+import { denoCommand } from './lib/command.ts'
 import { resolvePrimaryRepo } from './lib/git.ts'
 
 async function commandExists(cmd: string): Promise<boolean> {
   try {
-    const c = new Deno.Command('which', { args: [cmd], stdout: 'null', stderr: 'null' })
+    const c = denoCommand('which', { args: [cmd], stdout: 'null', stderr: 'null' })
     const { code } = await c.output()
     return code === 0
   } catch {
@@ -13,7 +14,7 @@ async function commandExists(cmd: string): Promise<boolean> {
 
 async function runCodegraphMcp(worktreePath: string): Promise<void> {
   const script = new URL('./codegraph-worktree-mcp.ts', import.meta.url).pathname
-  const cmd = new Deno.Command(Deno.execPath(), {
+  const cmd = denoCommand(Deno.execPath(), {
     args: [
       'run',
       '--allow-read',
@@ -35,7 +36,7 @@ async function runCodegraphMcp(worktreePath: string): Promise<void> {
 
 async function trySqliteBackup(src: string, dst: string): Promise<boolean> {
   if (!await commandExists('sqlite3')) return false
-  const cmd = new Deno.Command('sqlite3', {
+  const cmd = denoCommand('sqlite3', {
     args: [src, `.backup '${dst}'`],
     stdout: 'null',
     stderr: 'null',
@@ -51,7 +52,7 @@ async function trySqliteBackup(src: string, dst: string): Promise<boolean> {
 }
 
 async function tryReflink(src: string, dst: string): Promise<boolean> {
-  const cmd = new Deno.Command('cp', {
+  const cmd = denoCommand('cp', {
     args: ['--reflink=always', src, dst],
     stdout: 'null',
     stderr: 'null',
@@ -71,7 +72,7 @@ async function tryCopy(src: string, dst: string): Promise<boolean> {
 
 async function isSqliteOk(path: string): Promise<boolean> {
   if (!await commandExists('sqlite3')) return true // daemon will rebuild if corrupt
-  const cmd = new Deno.Command('sqlite3', {
+  const cmd = denoCommand('sqlite3', {
     args: [path, 'PRAGMA quick_check;'],
     stdout: 'piped',
     stderr: 'null',
@@ -198,7 +199,7 @@ async function copyCodegraph(worktreePath: string, primaryPath: string | null): 
     } catch { /* not found */ }
   }
   if (cgBin) {
-    const cmd = new Deno.Command(cgBin, {
+    const cmd = denoCommand(cgBin, {
       args: ['init'],
       cwd: worktreePath,
       stdout: 'null',

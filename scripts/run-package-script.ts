@@ -1,5 +1,6 @@
 #!/usr/bin/env -S deno run --allow-read --allow-run --allow-env
 import { exists } from '@std/fs'
+import { denoCommand } from './lib/command.ts'
 
 type Runner = { lockfile: string; cmd: string; args: string[] }
 
@@ -39,7 +40,7 @@ async function runPackageScript(
     return 0
   }
   console.log(`run-package-script: ${runner.cmd} ${[...runner.args, script].join(' ')}`)
-  const { code } = await new Deno.Command(runner.cmd, {
+  const { code } = await denoCommand(runner.cmd, {
     args: [...runner.args, script],
     cwd: worktreePath,
     stdout: 'inherit',

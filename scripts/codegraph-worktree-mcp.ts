@@ -1,4 +1,5 @@
 #!/usr/bin/env -S deno run --allow-read --allow-write --allow-run --allow-env
+import { denoCommand } from './lib/command.ts'
 
 function sanitizeInstance(name: string): string {
   let s = name.replace(/[^A-Za-z0-9_.-]/g, '-').replace(/--/g, '-')
@@ -7,7 +8,7 @@ function sanitizeInstance(name: string): string {
 }
 
 async function commandExists(cmd: string): Promise<boolean> {
-  const c = new Deno.Command('which', { args: [cmd], stdout: 'null', stderr: 'null' })
+  const c = denoCommand('which', { args: [cmd], stdout: 'null', stderr: 'null' })
   const { code } = await c.output()
   return code === 0
 }
@@ -38,7 +39,7 @@ async function provisionMcp(worktreePath: string): Promise<void> {
 
   console.log(`codegraph-worktree-mcp: ensuring instance for ${worktreePath}`)
   {
-    const cmd = new Deno.Command(cg, {
+    const cmd = denoCommand(cg, {
       args: [],
       cwd: worktreePath,
       stdout: 'null',

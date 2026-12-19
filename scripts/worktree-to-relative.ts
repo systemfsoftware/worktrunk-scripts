@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --allow-read --allow-write --allow-run
+#!/usr/bin/env -S deno run --allow-read --allow-write --allow-run --allow-env
 import { dirname, relative } from '@std/path'
 import { resolvePrimaryRepo } from './lib/git.ts'
 

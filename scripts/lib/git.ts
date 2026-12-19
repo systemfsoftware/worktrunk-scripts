@@ -1,7 +1,8 @@
 import { dirname, resolve } from '@std/path'
+import { denoCommand } from './command.ts'
 
 async function gitRevParse(worktreeRoot: string, arg: string): Promise<string> {
-  const cmd = new Deno.Command('git', {
+  const cmd = denoCommand('git', {
     args: ['rev-parse', arg],
     cwd: worktreeRoot,
     stdout: 'piped',
@@ -35,7 +36,7 @@ export async function resolvePrimaryRepo(worktreeRoot: string): Promise<string |
 }
 
 export async function runGit(args: string[], cwd: string): Promise<{ code: number }> {
-  const cmd = new Deno.Command('git', { args, cwd, stdout: 'null', stderr: 'null' })
+  const cmd = denoCommand('git', { args, cwd, stdout: 'null', stderr: 'null' })
   const { code } = await cmd.output()
   return { code }
 }

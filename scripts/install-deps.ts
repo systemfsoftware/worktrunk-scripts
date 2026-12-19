@@ -1,5 +1,6 @@
 #!/usr/bin/env -S deno run --allow-read --allow-run --allow-env
 import { exists } from '@std/fs'
+import { denoCommand } from './lib/command.ts'
 
 type Manager = { check: string; cmd: string[] }
 
@@ -51,10 +52,10 @@ async function installDeps(worktreePath: string): Promise<void> {
     return
   }
   if (mgr.cmd[0] === 'pip-install') {
-    let cmd = new Deno.Command('pip', { args: ['install', '-e', '.'], cwd: worktreePath })
+    let cmd = denoCommand('pip', { args: ['install', '-e', '.'], cwd: worktreePath })
     let { code } = await cmd.output()
     if (code !== 0) {
-      cmd = new Deno.Command('pip', {
+      cmd = denoCommand('pip', {
         args: ['install', '-r', 'requirements.txt'],
         cwd: worktreePath,
       })
@@ -69,7 +70,7 @@ async function installDeps(worktreePath: string): Promise<void> {
   }
   const extra = await declaredInstallArgs(worktreePath)
   const args = [...mgr.cmd.slice(1), ...extra]
-  const cmd = new Deno.Command(mgr.cmd[0], { args, cwd: worktreePath })
+  const cmd = denoCommand(mgr.cmd[0], { args, cwd: worktreePath })
   const { code } = await cmd.output()
   if (code !== 0) {
     console.error(`install-deps: ${[mgr.cmd[0], ...args].join(' ')} exited ${code}`)

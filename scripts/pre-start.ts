@@ -1,5 +1,6 @@
 #!/usr/bin/env -S deno run --allow-read --allow-write --allow-run --allow-env
 import { dirname, relative } from '@std/path'
+import { denoCommand } from './lib/command.ts'
 import { resolvePrimaryRepo } from './lib/git.ts'
 
 async function convertMainRepoGitdirToRelative(
@@ -117,7 +118,7 @@ async function main(args: string[] = Deno.args): Promise<void> {
     await convertMainRepoGitdirToRelative(worktreePath, primaryPath)
     await convertWorktreeGitfileToRelative(worktreePath)
   }
-  const cmd = new Deno.Command('git', {
+  const cmd = denoCommand('git', {
     args: ['-C', worktreePath, 'config', '--unset', 'extensions.relativeWorktrees'],
     stdout: 'null',
     stderr: 'null',

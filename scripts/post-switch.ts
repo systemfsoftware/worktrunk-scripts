@@ -1,6 +1,8 @@
-#!/usr/bin/env -S deno run --allow-run
+#!/usr/bin/env -S deno run --allow-run --allow-env
+import { denoCommand } from './lib/command.ts'
+
 async function postSwitch(worktreePath: string): Promise<void> {
-  const cmd = new Deno.Command('git', {
+  const cmd = denoCommand('git', {
     args: ['-C', worktreePath, 'config', '--unset', 'extensions.relativeWorktrees'],
     stdout: 'null',
     stderr: 'null',

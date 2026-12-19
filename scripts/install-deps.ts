@@ -52,15 +52,15 @@ async function installDeps(worktreePath: string, run: CommandRunner): Promise<vo
     return
   }
   if (mgr.cmd[0] === 'pip-install') {
-    let { code } = await run('pip', { args: ['install', '-e', '.'], cwd: worktreePath })
-    if (code !== 0) {
-      ;({ code } = await run('pip', {
+    const install = await run('pip', { args: ['install', '-e', '.'], cwd: worktreePath })
+    if (install.code !== 0) {
+      const requirements = await run('pip', {
         args: ['install', '-r', 'requirements.txt'],
         cwd: worktreePath,
-      }))
-      if (code !== 0) {
-        console.error(`install-deps: pip install exited ${code}`)
-        Deno.exit(code)
+      })
+      if (requirements.code !== 0) {
+        console.error(`install-deps: pip install exited ${requirements.code}`)
+        Deno.exit(requirements.code)
       }
     }
     console.log('install-deps: done')

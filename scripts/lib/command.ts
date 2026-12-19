@@ -32,7 +32,6 @@ export function stripLoaderEnv(env: Readonly<Record<string, string>>): Record<st
 
 export function createCommandRunner(env: Readonly<Record<string, string>>): CommandRunner {
   const childEnv = { ...env }
-  const empty = new Uint8Array()
   return async (program, options = {}) => {
     const output = await new Deno.Command(program, {
       ...options,
@@ -43,8 +42,8 @@ export function createCommandRunner(env: Readonly<Record<string, string>>): Comm
     const pipedStderr = options.stderr !== 'null' && options.stderr !== 'inherit'
     return {
       code: output.code,
-      stdout: pipedStdout ? output.stdout : empty,
-      stderr: pipedStderr ? output.stderr : empty,
+      stdout: pipedStdout ? output.stdout : new Uint8Array(),
+      stderr: pipedStderr ? output.stderr : new Uint8Array(),
     }
   }
 }

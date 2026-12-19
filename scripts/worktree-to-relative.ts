@@ -5,7 +5,7 @@ import { resolvePrimaryRepo } from './lib/git.ts'
 
 /**
  * Convert all .git/worktrees/<name>/gitdir paths to relative.
- * Uses Deno APIs directly, idempotent, reports count.
+ * Idempotent, reports count.
  * CLI product output.
  */
 async function worktreeToRelative(

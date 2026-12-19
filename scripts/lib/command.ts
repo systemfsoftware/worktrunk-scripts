@@ -1,26 +1,50 @@
 const LOADER_ENV_PREFIXES = ['LD_', 'DYLD_']
 
-function sanitizedEnv(): Record<string, string> | null {
-  let env: Record<string, string>
-  try {
-    env = Deno.env.toObject()
-  } catch (err) {
-    if (err instanceof Deno.errors.NotCapable) return null
-    throw err
-  }
-  for (const name of Object.keys(env)) {
-    if (LOADER_ENV_PREFIXES.some((prefix) => name.startsWith(prefix))) {
-      delete env[name]
-    }
-  }
-  return env
+export type CommandStdio = 'inherit' | 'null' | 'piped'
+
+export type CommandOptions = {
+  args?: string[]
+  cwd?: string
+  stdout?: CommandStdio
+  stderr?: CommandStdio
 }
 
-export function denoCommand(
+export type CommandResult = {
+  code: number
+  stdout: Uint8Array
+  stderr: Uint8Array
+}
+
+export type CommandRunner = (
   program: string,
-  options: Omit<Deno.CommandOptions, 'env' | 'clearEnv'> = {},
-): Deno.Command {
-  const env = sanitizedEnv()
-  if (!env) return new Deno.Command(program, options)
-  return new Deno.Command(program, { ...options, env, clearEnv: true })
+  options?: CommandOptions,
+) => Promise<CommandResult>
+
+export function stripLoaderEnv(env: Readonly<Record<string, string>>): Record<string, string> {
+  const sanitized: Record<string, string> = {}
+  for (const [name, value] of Object.entries(env)) {
+    if (!LOADER_ENV_PREFIXES.some((prefix) => name.startsWith(prefix))) {
+      sanitized[name] = value
+    }
+  }
+  return sanitized
+}
+
+export function createCommandRunner(env: Readonly<Record<string, string>>): CommandRunner {
+  const childEnv = { ...env }
+  const empty = new Uint8Array()
+  return async (program, options = {}) => {
+    const output = await new Deno.Command(program, {
+      ...options,
+      env: childEnv,
+      clearEnv: true,
+    }).output()
+    const pipedStdout = options.stdout !== 'null' && options.stdout !== 'inherit'
+    const pipedStderr = options.stderr !== 'null' && options.stderr !== 'inherit'
+    return {
+      code: output.code,
+      stdout: pipedStdout ? output.stdout : empty,
+      stderr: pipedStderr ? output.stderr : empty,
+    }
+  }
 }

@@ -1,28 +1,40 @@
 #!/usr/bin/env -S deno run --allow-read --allow-run --allow-env
 import { exists } from '@std/fs'
-import { denoCommand } from './lib/command.ts'
+import { type CommandRunner, createCommandRunner, stripLoaderEnv } from './lib/command.ts'
 
-async function generateArtifacts(worktreePath: string): Promise<void> {
-  console.log('generate-artifacts: generating build artifacts...')
-  let cmd: Deno.Command
+type BuildCommand = { program: string; args: string[] }
+
+async function pickBuildCommand(worktreePath: string): Promise<BuildCommand | null> {
   if (await exists(`${worktreePath}/pnpm-lock.yaml`)) {
-    cmd = denoCommand('corepack', { args: ['pnpm', 'build'], cwd: worktreePath })
-  } else if (await exists(`${worktreePath}/package-lock.json`)) {
-    cmd = denoCommand('npm', { args: ['run', 'build'], cwd: worktreePath })
-  } else if (await exists(`${worktreePath}/yarn.lock`)) {
-    cmd = denoCommand('yarn', { args: ['build'], cwd: worktreePath })
-  } else if (await exists(`${worktreePath}/bun.lock`)) {
-    cmd = denoCommand('bun', { args: ['run', 'build'], cwd: worktreePath })
-  } else if (await exists(`${worktreePath}/Cargo.toml`)) {
-    cmd = denoCommand('cargo', { args: ['build'], cwd: worktreePath })
-  } else if (await exists(`${worktreePath}/go.mod`)) {
-    cmd = denoCommand('go', { args: ['build', './...'], cwd: worktreePath })
-  } else {
+    return { program: 'corepack', args: ['pnpm', 'build'] }
+  }
+  if (await exists(`${worktreePath}/package-lock.json`)) {
+    return { program: 'npm', args: ['run', 'build'] }
+  }
+  if (await exists(`${worktreePath}/yarn.lock`)) {
+    return { program: 'yarn', args: ['build'] }
+  }
+  if (await exists(`${worktreePath}/bun.lock`)) {
+    return { program: 'bun', args: ['run', 'build'] }
+  }
+  if (await exists(`${worktreePath}/Cargo.toml`)) {
+    return { program: 'cargo', args: ['build'] }
+  }
+  if (await exists(`${worktreePath}/go.mod`)) {
+    return { program: 'go', args: ['build', './...'] }
+  }
+  return null
+}
+
+async function generateArtifacts(worktreePath: string, run: CommandRunner): Promise<void> {
+  console.log('generate-artifacts: generating build artifacts...')
+  const build = await pickBuildCommand(worktreePath)
+  if (!build) {
     console.log('generate-artifacts: no recognized build system, skipping')
     console.log('generate-artifacts: done')
     return
   }
-  const { code } = await cmd.output()
+  const { code } = await run(build.program, { args: build.args, cwd: worktreePath })
   if (code !== 0) {
     console.error(`generate-artifacts: build exited ${code}`)
     Deno.exit(code)
@@ -36,5 +48,6 @@ if (import.meta.main) {
     console.error('worktree_path required')
     Deno.exit(1)
   }
-  await generateArtifacts(p!)
+  const run = createCommandRunner(stripLoaderEnv(Deno.env.toObject()))
+  await generateArtifacts(p!, run)
 }

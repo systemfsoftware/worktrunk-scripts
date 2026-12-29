@@ -1,5 +1,6 @@
 [[repos]]
 name = "constitution"
+worktree_checkout = true
 url = "https://github.com/systemfsoftware/constitution"
 branch = "main"
 description = "Shared engineering laws for clean code, testing, and project organization at System F Software"

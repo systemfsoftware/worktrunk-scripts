@@ -8,7 +8,7 @@
     "jsr:@std/path@^1.1.5": "1.1.6",
     "jsr:@std/path@^1.1.6": "1.1.6",
     "npm:@commitlint/cli@19.8.1": "19.8.1_@types+node@26.4.0_typescript@7.0.2",
-    "npm:@commitlint/config-conventional@19.8.1": "19.8.1"
+    "npm:@commitlint/config-conventional@21.3.0": "21.3.0"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -53,30 +53,30 @@
         "@commitlint/lint",
         "@commitlint/load",
         "@commitlint/read",
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "tinyexec",
         "yargs"
       ],
       "bin": true
     },
-    "@commitlint/config-conventional@19.8.1": {
-      "integrity": "sha512-/AZHJL6F6B/G959CsMAzrPKKZjeEiAVifRyEwXxcT6qtqbPwGw+iQxmNS+Bu+i09OCtdNRW6pNpBvgPrtMr9EQ==",
+    "@commitlint/config-conventional@21.3.0": {
+      "integrity": "sha512-jWTouDSbhDqlJyJCN3RW0v7nxhU28MsUb5Gsrp8An6W4Xqa3GkrvjMdRbnoVX7S8oVgHy12p8Pmq2r8PCPOQ7w==",
       "dependencies": [
-        "@commitlint/types",
+        "@commitlint/types@21.3.0",
         "conventional-changelog-conventionalcommits"
       ]
     },
     "@commitlint/config-validator@19.8.1": {
       "integrity": "sha512-0jvJ4u+eqGPBIzzSdqKNX1rvdbSU1lPNYlfQQRIFnBgLy26BtC0cFnr7c/AyuzExMxWsMOte6MkTi9I3SQ3iGQ==",
       "dependencies": [
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "ajv"
       ]
     },
     "@commitlint/ensure@19.8.1": {
       "integrity": "sha512-mXDnlJdvDzSObafjYrOSvZBwkD01cqB4gbnnFuVyNpGUM5ijwU/r/6uqUmBXAAOKRfyEjpkGVZxaDsCVnHAgyw==",
       "dependencies": [
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "lodash.camelcase",
         "lodash.kebabcase",
         "lodash.snakecase",
@@ -90,14 +90,14 @@
     "@commitlint/format@19.8.1": {
       "integrity": "sha512-kSJj34Rp10ItP+Eh9oCItiuN/HwGQMXBnIRk69jdOwEW9llW9FlyqcWYbHPSGofmjsqeoxa38UaEA5tsbm2JWw==",
       "dependencies": [
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "chalk"
       ]
     },
     "@commitlint/is-ignored@19.8.1": {
       "integrity": "sha512-AceOhEhekBUQ5dzrVhDDsbMaY5LqtN8s1mqSnT2Kz1ERvVZkNihrs3Sfk1Je/rxRNbXYFzKZSHaPsEJJDJV8dg==",
       "dependencies": [
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "semver"
       ]
     },
@@ -107,7 +107,7 @@
         "@commitlint/is-ignored",
         "@commitlint/parse",
         "@commitlint/rules",
-        "@commitlint/types"
+        "@commitlint/types@19.8.1"
       ]
     },
     "@commitlint/load@19.8.1_@types+node@26.4.0_typescript@7.0.2": {
@@ -116,7 +116,7 @@
         "@commitlint/config-validator",
         "@commitlint/execute-rule",
         "@commitlint/resolve-extends",
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "chalk",
         "cosmiconfig",
         "cosmiconfig-typescript-loader",
@@ -131,16 +131,16 @@
     "@commitlint/parse@19.8.1": {
       "integrity": "sha512-mmAHYcMBmAgJDKWdkjIGq50X4yB0pSGpxyOODwYmoexxxiUCy5JJT99t1+PEMK7KtsCtzuWYIAXYAiKR+k+/Jw==",
       "dependencies": [
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "conventional-changelog-angular",
-        "conventional-commits-parser"
+        "conventional-commits-parser@5.0.0"
       ]
     },
     "@commitlint/read@19.8.1": {
       "integrity": "sha512-03Jbjb1MqluaVXKHKRuGhcKWtSgh3Jizqy2lJCRbRrnWpcM06MYm8th59Xcns8EqBYvo0Xqb+2DoZFlga97uXQ==",
       "dependencies": [
         "@commitlint/top-level",
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "git-raw-commits",
         "minimist",
         "tinyexec"
@@ -150,7 +150,7 @@
       "integrity": "sha512-GM0mAhFk49I+T/5UCYns5ayGStkTt4XFFrjjf0L4S26xoMTSkdCf9ZRO8en1kuopC4isDFuEm7ZOm/WRVeElVg==",
       "dependencies": [
         "@commitlint/config-validator",
-        "@commitlint/types",
+        "@commitlint/types@19.8.1",
         "global-directory",
         "import-meta-resolve",
         "lodash.mergewith",
@@ -163,7 +163,7 @@
         "@commitlint/ensure",
         "@commitlint/message",
         "@commitlint/to-lines",
-        "@commitlint/types"
+        "@commitlint/types@19.8.1"
       ]
     },
     "@commitlint/to-lines@19.8.1": {
@@ -181,6 +181,19 @@
         "@types/conventional-commits-parser",
         "chalk"
       ]
+    },
+    "@commitlint/types@21.3.0": {
+      "integrity": "sha512-3tg5Ea8vNvA1a1oBoyTcRXNJwVWZec9LBxud8XYmljNeYtya2ZToaGUyFlAfctiHIHDmf1Ijq5F8zXmnEY9r2w==",
+      "dependencies": [
+        "conventional-commits-parser@7.1.4",
+        "picocolors"
+      ]
+    },
+    "@conventional-changelog/template@1.4.1": {
+      "integrity": "sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ=="
+    },
+    "@simple-libs/stream-utils@2.0.0": {
+      "integrity": "sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ=="
     },
     "@types/conventional-commits-parser@5.0.2": {
       "integrity": "sha512-BgT2szDXnVypgpNxOK8aL5SGjUdaQbC++WZNjF1Qge3Og2+zhHj+RWhmehLhYyvQwqAmvezruVfOf8+3m74W+g==",
@@ -323,6 +336,9 @@
     "argparse@2.0.1": {
       "integrity": "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q=="
     },
+    "argue-cli@3.2.1": {
+      "integrity": "sha512-h8QG03KSAympQnbZe0k5h/mnQCCkoKO9rVQ0L+F99+NNTV4vm18Lq70WwIKE0aLN3mM1EUf42l960bl6Dd0jOw=="
+    },
     "array-ify@1.0.0": {
       "integrity": "sha512-c5AMf34bKdvPhQ7tBGhqkgKNUzMr4WUs+WDtC2ZUGOUncbxKMTvqxYctiseW3+L4bA8ec+GcZ6/A/FW4m8ukng=="
     },
@@ -362,10 +378,10 @@
         "compare-func"
       ]
     },
-    "conventional-changelog-conventionalcommits@7.0.2": {
-      "integrity": "sha512-NKXYmMR/Hr1DevQegFB4MwfM5Vv0m4UIxKZTTYuD98lpTknaZlSRrDOG4X7wIXpGkfsYxZTghUN+Qq+T0YQI7w==",
+    "conventional-changelog-conventionalcommits@10.4.1": {
+      "integrity": "sha512-jS1LRFSbRoAr6JbhhRy1JYfNNUj5LM3+v49hRE03CgccsiYqgdVj/RTmrw4J1rylrqijHwdOlJWiJa61JHOgHg==",
       "dependencies": [
-        "compare-func"
+        "@conventional-changelog/template"
       ]
     },
     "conventional-commits-parser@5.0.0": {
@@ -375,6 +391,14 @@
         "is-text-path",
         "meow",
         "split2"
+      ],
+      "bin": true
+    },
+    "conventional-commits-parser@7.1.4": {
+      "integrity": "sha512-TW3PZHi6hwF4cyu7KKc4kNqD1cgg8AkkK5ge9+zsEfpjaSXOeeIQyNWBr7kx5hR2wFuKVmr0be37RzcpmACQIA==",
+      "dependencies": [
+        "@simple-libs/stream-utils",
+        "argue-cli"
       ],
       "bin": true
     },
@@ -693,7 +717,7 @@
       "jsr:@std/fs@^1.0.24",
       "jsr:@std/path@^1.1.6",
       "npm:@commitlint/cli@19.8.1",
-      "npm:@commitlint/config-conventional@19.8.1"
+      "npm:@commitlint/config-conventional@21.3.0"
     ]
   }
 }

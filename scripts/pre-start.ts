@@ -1,67 +1,6 @@
 #!/usr/bin/env -S deno run --allow-read --allow-write --allow-run=git
-import { dirname, relative } from '@std/path'
 import { createCommandRunner } from './lib/command.ts'
 import { resolvePrimaryRepo } from './lib/git.ts'
-
-async function convertMainRepoGitdirToRelative(
-  worktreePath: string,
-  primaryPath: string,
-): Promise<number> {
-  const worktreesDir = `${primaryPath}/.git/worktrees`
-  try {
-    await Deno.stat(worktreesDir)
-  } catch {
-    return 0
-  }
-  const expected = `${worktreePath}/.git`
-  let converted = 0
-  for await (const entry of Deno.readDir(worktreesDir)) {
-    if (!entry.isDirectory) continue
-    const gitdirFile = `${worktreesDir}/${entry.name}/gitdir`
-    let target: string
-    try {
-      target = (await Deno.readTextFile(gitdirFile)).trim()
-    } catch {
-      continue
-    }
-    if (target !== expected || !target.startsWith('/')) continue
-    const baseDir = dirname(gitdirFile)
-    let rel: string
-    try {
-      rel = relative(baseDir, target)
-    } catch {
-      continue
-    }
-    await Deno.writeTextFile(gitdirFile, rel + '\n')
-    console.log(`  gitdir: ${entry.name} -> ${rel}`)
-    converted++
-  }
-  return converted
-}
-
-async function convertWorktreeGitfileToRelative(worktreePath: string): Promise<boolean> {
-  const gitFile = `${worktreePath}/.git`
-  let stat: Deno.FileInfo
-  try {
-    stat = await Deno.stat(gitFile)
-  } catch {
-    return false
-  }
-  if (!stat.isFile) return false
-  const line = (await Deno.readTextFile(gitFile)).split('\n')[0] ?? ''
-  if (!line.startsWith('gitdir:')) return false
-  const absPath = line.slice('gitdir:'.length).trim()
-  if (!absPath.startsWith('/')) return false
-  let rel: string
-  try {
-    rel = relative(worktreePath, absPath)
-  } catch {
-    return false
-  }
-  await Deno.writeTextFile(gitFile, `gitdir: ${rel}\n`)
-  console.log(`  .git -> ${rel}`)
-  return true
-}
 
 async function linkSharedDir(
   name: string,
@@ -94,9 +33,8 @@ async function linkSharedDir(
   } catch {
     // ignore
   }
-  const rel = relative(worktreePath, src)
-  await Deno.symlink(rel, target)
-  console.log(`pre-start: ${name} -> ${rel}`)
+  await Deno.symlink(src, target)
+  console.log(`pre-start: ${name} -> ${src}`)
   return true
 }
 
@@ -114,10 +52,6 @@ async function main(args: string[] = Deno.args): Promise<void> {
     } catch {
       primaryPath = null
     }
-  }
-  if (primaryPath) {
-    await convertMainRepoGitdirToRelative(worktreePath, primaryPath)
-    await convertWorktreeGitfileToRelative(worktreePath)
   }
   await run('git', {
     args: ['-C', worktreePath, 'config', '--unset', 'extensions.relativeWorktrees'],

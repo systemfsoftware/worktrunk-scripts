@@ -2,17 +2,17 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue?style=flat-square)](LICENSE)
 
-Deno hooks for [worktrunk](https://github.com/max-sixty/worktrunk). A new `git worktree` starts empty: its `.git` pointer is absolute, its gitdir links are broken once a directory moves, and its dependencies are missing. These scripts run on worktrunk's lifecycle events and set each new worktree up.
+Deno hooks for [worktrunk](https://github.com/max-sixty/worktrunk). A new `git worktree` starts empty: the entries it shares with the primary worktree and its dependencies are missing. These scripts run on worktrunk's lifecycle events and set each new worktree up.
 
 ## What each hook does
 
-| Script           | Event                           | What it does                                                                                                                                                        |
-| :--------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pre-start.ts`   | before a worktree is created    | Makes the worktree's `.git` pointer and gitdir links relative, then links the shared entries it needs from the primary worktree. Skips any entry the primary lacks. |
-| `post-switch.ts` | after switching into a worktree | Runs the post-switch step for that worktree.                                                                                                                        |
-| `pre-merge.ts`   | before a merge                  | Removes the worktree's symlinked entries, then stages the rest with `git add -A`.                                                                                   |
+| Script           | Event                           | What it does                                                                                                                                                                                                   |
+| :--------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre-start.ts`   | before a worktree is created    | Links the shared entries it needs from the primary worktree, by absolute path. Skips any entry the primary lacks. Git's own links stay absolute, so the primary can move while its old path still leads to it. |
+| `post-switch.ts` | after switching into a worktree | Runs the post-switch step for that worktree.                                                                                                                                                                   |
+| `pre-merge.ts`   | before a merge                  | Removes the worktree's symlinked entries, then stages the rest with `git add -A`.                                                                                                                              |
 
-Three more scripts are standalone and can be wired the same way: `install-deps.ts` installs dependencies for the package manager it recognizes, `run-package-script.ts` runs one named `package.json` script through the lockfile's package manager, and `generate-artifacts.ts` runs the build system it recognizes. Each skips when it recognizes none. A repo sets the install flags for `install-deps.ts` in its `package.json`, under `"worktrunk": { "installArgs": [...] }`. `run-package-script.ts <worktree_path> <script> [--best-effort]` skips when the repo's `package.json` has no such script, and `--best-effort` logs a failing script without failing the hook. `worktree-to-relative.ts` and `convert-to-relative-paths.ts` rewrite existing worktrees' `.git` paths to relative ones, once, and are idempotent.
+Three more scripts are standalone and can be wired the same way: `install-deps.ts` installs dependencies for the package manager it recognizes, `run-package-script.ts` runs one named `package.json` script through the lockfile's package manager, and `generate-artifacts.ts` runs the build system it recognizes. Each skips when it recognizes none. A repo sets the install flags for `install-deps.ts` in its `package.json`, under `"worktrunk": { "installArgs": [...] }`. `run-package-script.ts <worktree_path> <script> [--best-effort]` skips when the repo's `package.json` has no such script, and `--best-effort` logs a failing script without failing the hook.
 
 ## Use it
 

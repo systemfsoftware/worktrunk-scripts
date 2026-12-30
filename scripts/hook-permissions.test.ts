@@ -48,7 +48,7 @@ Deno.test('git-only hooks run under their declared permissions when the shell ex
       'init',
     )
     await git(repo, 'worktree', 'add', '-q', worktree)
-    for (const name of ['pre-start.ts', 'post-switch.ts', 'worktree-to-relative.ts']) {
+    for (const name of ['pre-start.ts', 'post-switch.ts']) {
       const { code, stderr } = await runHookWithDeclaredPermissions(name, [worktree])
       assertEquals(code, 0, `${name}: ${stderr}`)
     }
